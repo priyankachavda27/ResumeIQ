@@ -722,7 +722,7 @@ function closeSidebar() {
 function setTheme(t) {
   document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
   document.body.dataset.theme = t;
-  try { localStorage.setItem('skillaura.theme', t); } catch {}
+  try { localStorage.setItem('ResumeQI.theme', t); } catch {}
 }
 function setAccent(c1, c2) {
   document.documentElement.style.setProperty('--accent', c1);
@@ -739,7 +739,7 @@ function toggleReduceMotion(v) {
 function clearVault() {
   if (confirm('Delete all saved resumes from local storage? This cannot be undone.')) {
     try {
-      Object.keys(localStorage).filter(k => k.startsWith('skillaura.vault')).forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => k.startsWith('ResumeQI.vault')).forEach(k => localStorage.removeItem(k));
     } catch {}
     alert('Vault cleared.');
   }
@@ -752,7 +752,7 @@ function clearHistory() {
 function exportData() {
   try {
     const data = {};
-    Object.keys(localStorage).filter(k => k.startsWith('skillaura.')).forEach(k => { data[k] = localStorage.getItem(k); });
+    Object.keys(localStorage).filter(k => k.startsWith('ResumeQI.')).forEach(k => { data[k] = localStorage.getItem(k); });
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

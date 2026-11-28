@@ -1,11 +1,11 @@
-// SkillAura tools — every tool sends its prompt through the Firebase AI Logic hybrid router (hybrid-ai.js).
+// ResumeQI tools — every tool sends its prompt through the Firebase AI Logic hybrid router (hybrid-ai.js).
 // Resume-style data is flagged `private` → on-device (Gemini Nano) first, PII redacted; Strict privacy → cloud never used.
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = {
-  get: (k, d = '') => { try { return localStorage.getItem('skillaura.' + k) ?? d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem('skillaura.' + k, v); } catch { /* storage blocked */ } }
+  get: (k, d = '') => { try { return localStorage.getItem('ResumeQI.' + k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem('ResumeQI.' + k, v); } catch { /* storage blocked */ } }
 };
 
 // ── tiny, safe markdown renderer (escape first, then format) ──
@@ -126,7 +126,7 @@ const hb = (n, k, text) => `<h4><span class="hb ${k}">${ico(n)}</span>${text}</h
 const copyText = s => Promise.resolve(navigator.clipboard?.writeText(s)).catch(() => {});
 const dotS = (c, txt) => `<span class="dot ${c}"></span>${txt}`;
 
-// ════════ Resume Lab (Resume Analyzer screen) + Resume Vault — SkillAura design ════════
+// ════════ Resume Lab (Resume Analyzer screen) + Resume Vault — ResumeQI design ════════
 // NOTE: kept above the first render so every helper exists before it is used.
 const wordsOf = s => (s.trim().match(/\S+/g) || []).length;
 const PII_RE = [/[\w.+-]+@[\w-]+\.[\w.-]+/g, /(?:https?:\/\/)?(?:www\.)?(?:linkedin|github)\.com\/\S+/gi, /\+?\d[\d\s().-]{8,}\d/g];
@@ -289,7 +289,7 @@ function renderTool() {
   if (t.custom) { t.custom(); return; }
   $('#tool').innerHTML = `<h1>${ico(t.icon)} ${t.title}</h1><p class="lead">${t.lead}</p>
     <form id="form" novalidate>${t.fields.map(fieldHTML).join('')}
-      <div class="actions"><button class="btn" id="run" type="submit">${ico('spark')} ${t.id === 'builder' ? 'Build my resume' : 'Run with SkillAura'}</button><span class="note" id="plan"></span></div>
+      <div class="actions"><button class="btn" id="run" type="submit">${ico('spark')} ${t.id === 'builder' ? 'Build my resume' : 'Run with ResumeQI'}</button><span class="note" id="plan"></span></div>
     </form><div class="result print-area" id="result" hidden></div>`;
   $('#form').onsubmit = e => { e.preventDefault(); run(); };
   $('#form').oninput = e => { if (e.target.id) store.set(`${t.id}.${e.target.id.slice(2)}`, e.target.value); showPlan(); };
@@ -302,7 +302,7 @@ const strict = () => $('#strictToggle').checked;
 
 function showPlan() {
   if (!current.build || !$('#plan')) return;
-  const ai = window.SkillAuraAI; if (!ai || !$('#plan')) return;
+  const ai = window.ResumeQIAI; if (!ai || !$('#plan')) return;
   const b = current.build(values());
   const p = ai.plan(b.text, strict(), { private: b.private });
   $('#plan').textContent = `Routing: ${p.mode} — ${p.why}`;
@@ -316,7 +316,7 @@ async function onMini(e) {
   if (act === 'suggest') {
     const role = values().role; if (!role) return toast(e.target, 'Enter a role first');
     e.target.textContent = 'Thinking…';
-    const r = await window.SkillAuraAI.ask(`Role: ${role}`, { strict: strict(), system: SYS.question });
+    const r = await window.ResumeQIAI.ask(`Role: ${role}`, { strict: strict(), system: SYS.question });
     record(r); if (r.source !== 'ERROR') { $('#f_' + k).value = r.text.replace(/^["'\s-]+|["'\s]+$/g, ''); store.set(`interview.${k}`, $('#f_' + k).value); }
     e.target.textContent = 'Suggest a question';
   }
@@ -381,9 +381,9 @@ async function run() {
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Routing…';
   box.innerHTML = '<div class="scan"><div class="doc"><i></i><i></i><i></i><i></i><i></i><u></u></div><div><b>Scanning your resume…</b><span class="note">Firebase AI Logic is choosing a model. The first on-device run can take a while as Gemini Nano loads.</span></div></div>';
   const b = t.build(v);
-  const r = await window.SkillAuraAI.ask(b.text, { strict: strict(), system: b.system, private: b.private, schema: b.schema });
+  const r = await window.ResumeQIAI.ask(b.text, { strict: strict(), system: b.system, private: b.private, schema: b.schema });
   record(r);
-  if (t.id === 'resume' && r.json) { const j = r.json; window.SkillAuraAI.saveAnalysis({ tool: 'resume', role: (v.role || 'unspecified').slice(0, 80), score: clamp(j.score), ats: clamp(j.ats), content: clamp(j.content), skills: clamp(j.skills), tone: clamp(j.tone), source: r.source, ms: r.ms, mode: r.mode }).then(ok => ok && setTimeout(loadHist, 800)).catch(() => {}); }
+  if (t.id === 'resume' && r.json) { const j = r.json; window.ResumeQIAI.saveAnalysis({ tool: 'resume', role: (v.role || 'unspecified').slice(0, 80), score: clamp(j.score), ats: clamp(j.ats), content: clamp(j.content), skills: clamp(j.skills), tone: clamp(j.tone), source: r.source, ms: r.ms, mode: r.mode }).then(ok => ok && setTimeout(loadHist, 800)).catch(() => {}); }
   if (t.after && r.source !== 'ERROR') t.after(v, r, box);
   else box.innerHTML = chips(r) + (t.pre ? t.pre(v) : '') + `<div class="out">${r.json && b.render ? b.render(r.json, r, v) : md(r.text)}</div>` +
     (r.source === 'ERROR' ? '' : '<div class="tools-row"><button class="btn ghost" id="copy" type="button">Copy</button></div>');
@@ -412,7 +412,7 @@ window.addEventListener('hashchange', () => { const t = TOOLS.find(t => t.id ===
 renderSide(); renderTool();
 
 function renderAcct(u) {
-  const el = $('#acct'); if (!el) return; const ai = window.SkillAuraAI;
+  const el = $('#acct'); if (!el) return; const ai = window.ResumeQIAI;
   if (!u) {
     el.innerHTML = '<p><b>Track your progress</b> — sign in to keep your resume score history. Only scores are stored, never your resume text.</p><div class="tools-row"><button class="btn ghost" id="gGuest" type="button">Continue as guest</button><button class="btn" id="gGoogle" type="button">Sign in with Google</button></div><p class="note" id="acctMsg"></p>';
     const go = (id, fn) => $('#' + id).onclick = async () => { try { await fn(); } catch (e) { $('#acctMsg').textContent = /operation-not-allowed/.test(e.code || e.message) ? 'This sign-in method is not enabled in the Firebase console yet.' : 'Sign-in failed: ' + (e.message || e); } };
@@ -424,7 +424,7 @@ function renderAcct(u) {
   }
 }
 async function loadHist() {
-  const box = $('#hist'), ai = window.SkillAuraAI; if (!box || !ai) return;
+  const box = $('#hist'), ai = window.ResumeQIAI; if (!box || !ai) return;
   let rows = []; try { rows = await ai.listAnalyses(8); } catch { /* offline / rules */ }
   if (!rows.length) { box.innerHTML = '<p class="note">No saved analyses yet. Run the Resume Analyzer while signed in to start tracking your score.</p>'; return; }
   const pts = rows.slice().reverse().map(r => clamp(r.score)), W = 240, H = 48;
@@ -434,10 +434,10 @@ async function loadHist() {
 }
 
 async function boot() {
-  window.SkillAuraAI.account?.onChange(u => { renderAcct(u); loadHist(); });
+  window.ResumeQIAI.account?.onChange(u => { renderAcct(u); loadHist(); });
   showPlan();
   try {
-    const st = await window.SkillAuraAI.status(), btn = $('#nanoBtn');
+    const st = await window.ResumeQIAI.status(), btn = $('#nanoBtn');
     if (btn) btn.style.display = st.nano === 'downloadable' || st.nano === 'downloading' ? 'inline-block' : 'none';
     $('#aiStatus').innerHTML = !st.configured ? dotS('', 'Simulated mode — add Firebase config to enable live inference')
       : st.nano === 'available' ? dotS('ok', 'Gemini Nano ready on this device')
@@ -448,10 +448,10 @@ async function boot() {
 }
 $('#nanoBtn')?.addEventListener('click', async e => {
   const b = e.currentTarget; b.disabled = true;
-  try { await window.SkillAuraAI.downloadNano(p => b.textContent = `Downloading ${p}%`); b.textContent = 'Model ready'; $('#aiStatus').innerHTML = dotS('ok', 'Gemini Nano ready on this device'); }
+  try { await window.ResumeQIAI.downloadNano(p => b.textContent = `Downloading ${p}%`); b.textContent = 'Model ready'; $('#aiStatus').innerHTML = dotS('ok', 'Gemini Nano ready on this device'); }
   catch (err) { b.textContent = 'Error: ' + err.message.slice(0, 60); b.disabled = false; }
 });
-if (window.SkillAuraAI) boot(); else window.addEventListener('skillaura-ready', boot, { once: true });
+if (window.ResumeQIAI) boot(); else window.addEventListener('ResumeQI-ready', boot, { once: true });
 
 // ══════════════════════════════════════════════
 // NEW: Dashboard app-shell integration
@@ -472,8 +472,8 @@ window.addEventListener('showtool', e => {
 
 // Mirror AI status to the new shell's topbar dot + sidebar dot
 function updateNewShellStatus() {
-  if (!window.SkillAuraAI) return;
-  window.SkillAuraAI.status().then(st => {
+  if (!window.ResumeQIAI) return;
+  window.ResumeQIAI.status().then(st => {
     // topbar dot
     const aiDot = document.getElementById('aiDot');
     const aiMini = document.getElementById('aiStatus');
@@ -525,14 +525,14 @@ function updateNewShellStatus() {
 }
 
 // Also update the new shell AI status dots on page load
-window.addEventListener('skillaura-ready', updateNewShellStatus, { once: false });
+window.addEventListener('ResumeQI-ready', updateNewShellStatus, { once: false });
 setTimeout(updateNewShellStatus, 1200);
 
 // Emit stats events so dashboard can update routing bars
 const _origRecord = typeof record === 'function' ? record : null;
 // Patch stats tracking to also fire DOM events
 (function patchStats() {
-  const origUpdate = window.SkillAuraAI;
+  const origUpdate = window.ResumeQIAI;
   if (!origUpdate) { setTimeout(patchStats, 500); return; }
   // After each AI call, dispatch statsupdate + scoreupdate
   const originalAsk = origUpdate.ask?.bind(origUpdate);
