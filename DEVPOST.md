@@ -28,6 +28,6 @@ Web (Chrome Desktop 139+ with Gemini Nano). Android and iOS are on the roadmap u
 ## Value
 Real career help without handing personal data to a third party, and it still works when a device has no local model.
 
-Try it: YOUR-resumeiq-VERCEL-LINK  (Code: <your GitHub URL>, MIT license)
+Try it: https://resumeiq-rosy-tau.vercel.app  (Code: https://github.com/priyankachavda27/ResumeIQ, MIT license)
 
 ---
