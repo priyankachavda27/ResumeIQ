@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ResumeIQ App — AI Career Workspace</title>
+<meta name="description" content="Resume analyzer, interview coach, career roadmap, job matcher and resume builder. Privacy-first with Gemini Nano on-device via Firebase AI Logic."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="tools.css"/>
+</head>
+<body>
+
+<!-- ══════════════ TOP BAR ══════════════ -->
+<header class="topbar" id="topbar">
+  <div class="topbar-left">
+    <button class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Toggle sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <a class="app-brand" href="index.html">
+      <div class="app-brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+      </div>
+      <span>Resume<strong>IQ</strong></span>
+    </a>
+    <div class="topbar-breadcrumb">
+      <span class="bc-sep">/</span>
+      <span class="bc-page" id="bcPage">Dashboard</span>
+    </div>
+  </div>
+
+  <div class="topbar-center">
+    <div class="topbar-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search tools, features…" id="globalSearch"/>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="topbar-ai-status">
+      <div class="ai-dot" id="aiDot"></div>
+      <span id="aiStatus" class="ai-status-mini">Checking…</span>
+    </div>
+    <button type="button" id="nanoBtn" class="btn-topbar-ghost" style="display:none">⬇ Model</button>
+    <button class="topbar-icon-btn" title="Notifications" onclick="showNotifPanel()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-badge">3</span>
+    </button>
+    <button class="topbar-icon-btn" title="Settings" onclick="showTool('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <div class="user-avatar" id="userAvatar" onclick="showTool('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════ APP SHELL ══════════════ -->
+<div class="app-shell" id="appShell">
+
+  <!-- ════════ SIDEBAR ════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-inner">
+
+      <!-- Privacy quick toggle -->
+      <div class="sidebar-privacy glass-mini">
+        <div class="sp-left">
+          <div class="sp-dot" id="spDot"></div>
+          <div>
+            <div class="sp-title" id="spTitle">AI Ready</div>
+            <div class="sp-sub">Firebase AI Logic</div>
+          </div>
+        </div>
+        <label class="mini-toggle" title="Strict privacy — ONLY_ON_DEVICE">
+          <input type="checkbox" id="strictToggle"/>
+          <span class="mt-track"><span class="mt-thumb"></span></span>
+        </label>
+      </div>
+
+      <!-- Nav groups -->
+      <div class="nav-group">
+        <div class="nav-group-label">Main</div>
+        <button class="nav-item" data-tool="dashboard" onclick="showTool('dashboard')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </span>
+          <span>Dashboard</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Resume Suite</div>
+        <button class="nav-item" data-tool="resume" onclick="showTool('resume')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+          </span>
+          <span>Resume Analyzer</span>
+          <span class="nav-badge-new">AI</span>
+        </button>
+        <button class="nav-item" data-tool="vault" onclick="showTool('vault')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          </span>
+          <span>Resume Vault</span>
+        </button>
+        <button class="nav-item" data-tool="builder" onclick="showTool('builder')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </span>
+          <span>Resume Builder</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Career Prep</div>
+        <button class="nav-item" data-tool="interview" onclick="showTool('interview')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          </span>
+          <span>Interview Coach</span>
+        </button>
+        <button class="nav-item" data-tool="roadmap" onclick="showTool('roadmap')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3"/></svg>
+          </span>
+          <span>Career Roadmap</span>
+        </button>
+        <button class="nav-item" data-tool="match" onclick="showTool('match')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </span>
+          <span>Job Matcher</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">AI Tools</div>
+        <button class="nav-item" data-tool="assistant" onclick="showTool('assistant')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span>Quick Assistant</span>
+        </button>
+      </div>
+
+      <div class="nav-group nav-bottom">
+        <div class="nav-group-label">Account</div>
+        <button class="nav-item" data-tool="settings" onclick="showTool('settings')">
+          <span class="nav-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>Settings</span>
+        </button>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ════════ MAIN CONTENT ════════ -->
+  <main class="app-main" id="appMain">
+
+    <!-- ─── DASHBOARD (default view) ─── -->
+    <div class="view" id="view-dashboard">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">Dashboard</h1>
+          <p class="view-sub">Your AI-powered career workspace overview</p>
+        </div>
+        <button class="btn-primary" onclick="showTool('resume')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+          Analyze Resume
+        </button>
+      </div>
+
+      <!-- Stats row -->
+      <div class="dash-stats">
+        <div class="dstat-card glass-card">
+          <div class="dstat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+          </div>
+          <div class="dstat-info">
+            <div class="dstat-val" id="dstat-scans">0</div>
+            <div class="dstat-lbl">Resumes Analyzed</div>
+          </div>
+          <div class="dstat-trend up">↑ This week</div>
+        </div>
+        <div class="dstat-card glass-card">
+          <div class="dstat-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg>
+          </div>
+          <div class="dstat-info">
+            <div class="dstat-val" id="dstat-interviews">0</div>
+            <div class="dstat-lbl">Interview Sessions</div>
+          </div>
+          <div class="dstat-trend up">↑ Practice more</div>
+        </div>
+        <div class="dstat-card glass-card">
+          <div class="dstat-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+          </div>
+          <div class="dstat-info">
+            <div class="dstat-val" id="dstat-score">—</div>
+            <div class="dstat-lbl">Best Resume Score</div>
+          </div>
+          <div class="dstat-trend" id="dstat-score-trend">No scans yet</div>
+        </div>
+        <div class="dstat-card glass-card">
+          <div class="dstat-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="dstat-info">
+            <div class="dstat-val" id="dstat-device">0</div>
+            <div class="dstat-lbl">On-Device Calls</div>
+          </div>
+          <div class="dstat-trend up">🔒 Private</div>
+        </div>
+      </div>
+
+      <!-- Main dash grid -->
+      <div class="dash-grid">
+
+        <!-- Quick actions -->
+        <div class="dash-panel glass-card" id="dash-quickactions">
+          <div class="dp-header">
+            <div class="dp-title">Quick Actions</div>
+          </div>
+          <div class="quick-actions-grid">
+            <button class="qa-btn" onclick="showTool('resume')">
+              <div class="qa-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+              </div>
+              <span>Analyze Resume</span>
+            </button>
+            <button class="qa-btn" onclick="showTool('interview')">
+              <div class="qa-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/></svg>
+              </div>
+              <span>Mock Interview</span>
+            </button>
+            <button class="qa-btn" onclick="showTool('roadmap')">
+              <div class="qa-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6l9-3 9 3M3 18l9 3 9-3"/></svg>
+              </div>
+              <span>Career Roadmap</span>
+            </button>
+            <button class="qa-btn" onclick="showTool('match')">
+              <div class="qa-icon" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              </div>
+              <span>Match a Job</span>
+            </button>
+            <button class="qa-btn" onclick="showTool('builder')">
+              <div class="qa-icon" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </div>
+              <span>Build Resume</span>
+            </button>
+            <button class="qa-btn" onclick="showTool('assistant')">
+              <div class="qa-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span>AI Assistant</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Routing Activity -->
+        <div class="dash-panel glass-card" id="dash-activity">
+          <div class="dp-header">
+            <div class="dp-title">AI Routing Activity</div>
+            <div class="dp-badge">Live</div>
+          </div>
+          <div class="routing-stats-wrap">
+            <div class="rs-item">
+              <div class="rs-label">On-Device (Gemini Nano)</div>
+              <div class="rs-bar-wrap">
+                <div class="rs-bar" id="deviceBar" style="--w:0%;background:linear-gradient(90deg,#6366f1,#8b5cf6)"></div>
+              </div>
+              <div class="rs-val"><b id="stDevice">0</b> calls</div>
+            </div>
+            <div class="rs-item">
+              <div class="rs-label">Cloud (Gemini Cloud)</div>
+              <div class="rs-bar-wrap">
+                <div class="rs-bar" id="cloudBar" style="--w:0%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div>
+              </div>
+              <div class="rs-val"><b id="stCloud">0</b> calls</div>
+            </div>
+            <div class="rs-item">
+              <div class="rs-label">Avg Latency</div>
+              <div class="rs-bar-wrap">
+                <div class="rs-bar" style="--w:60%;background:linear-gradient(90deg,#10b981,#34d399)"></div>
+              </div>
+              <div class="rs-val"><b id="stAvg">–</b> ms</div>
+            </div>
+          </div>
+          <div class="privacy-pledge">
+            <div class="pp-dot"></div>
+            <span>Resume text is <strong>never uploaded</strong> — only scores are saved to Firestore</span>
+          </div>
+        </div>
+
+        <!-- Score History -->
+        <div class="dash-panel glass-card dash-panel-wide" id="dash-history">
+          <div class="dp-header">
+            <div class="dp-title">Resume Score History</div>
+            <button class="dp-action" onclick="showTool('resume')">+ New Scan</button>
+          </div>
+          <div id="hist"></div>
+          <div id="dash-hist-empty" class="dash-empty">
+            <div class="de-icon">📄</div>
+            <div class="de-title">No scans yet</div>
+            <div class="de-sub">Analyze your resume to see your score history here</div>
+            <button class="btn-primary" onclick="showTool('resume')" style="margin-top:12px">Analyze Resume →</button>
+          </div>
+        </div>
+
+        <!-- Account & Auth -->
+        <div class="dash-panel glass-card" id="dash-account">
+          <div class="dp-header">
+            <div class="dp-title">Account</div>
+          </div>
+          <div id="acct"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ─── TOOL VIEW (all tools render here) ─── -->
+    <div class="view" id="view-tool" style="display:none">
+      <section class="tool glass-card" id="tool" aria-live="polite"></section>
+    </div>
+
+    <!-- ─── SETTINGS VIEW ─── -->
+    <div class="view" id="view-settings" style="display:none">
+      <div class="view-header">
+        <div>
+          <h1 class="view-title">Settings</h1>
+          <p class="view-sub">Manage your AI preferences, privacy, and account</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+
+        <!-- AI & Privacy -->
+        <div class="settings-section glass-card">
+          <div class="ss-header">
+            <div class="ss-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="ss-title">AI & Privacy</div>
+              <div class="ss-sub">Control how AI processes your data</div>
+            </div>
+          </div>
+          <div class="settings-items">
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Strict Privacy Mode</div>
+                <div class="sr-desc">Never use cloud AI — only Gemini Nano on-device (<code>ONLY_ON_DEVICE</code>)</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox" id="settingsStrictToggle" onchange="document.getElementById('strictToggle').checked=this.checked"/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Save Resume Scores</div>
+                <div class="sr-desc">Store only your score numbers in Firestore — resume text is never saved</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox" id="saveScoringToggle" checked/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">On-Device AI Priority</div>
+                <div class="sr-desc">Prefer Gemini Nano for all tasks when available (<code>PREFER_ON_DEVICE</code>)</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox" id="preferDeviceToggle" checked/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="settings-section glass-card">
+          <div class="ss-header">
+            <div class="ss-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+            <div>
+              <div class="ss-title">Appearance</div>
+              <div class="ss-sub">Customize your workspace look</div>
+            </div>
+          </div>
+          <div class="settings-items">
+            <div class="setting-row setting-row-col">
+              <div class="sr-label">Theme</div>
+              <div class="theme-options">
+                <button class="theme-opt active" data-theme="dark" onclick="setTheme('dark')">
+                  <div class="to-preview to-dark"></div>
+                  <span>Dark</span>
+                </button>
+                <button class="theme-opt" data-theme="midnight" onclick="setTheme('midnight')">
+                  <div class="to-preview to-midnight"></div>
+                  <span>Midnight</span>
+                </button>
+                <button class="theme-opt" data-theme="ocean" onclick="setTheme('ocean')">
+                  <div class="to-preview to-ocean"></div>
+                  <span>Ocean</span>
+                </button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Accent Color</div>
+                <div class="sr-desc">UI highlight color for buttons and indicators</div>
+              </div>
+              <div class="accent-opts">
+                <button class="accent-dot" style="background:#6366f1" onclick="setAccent('#6366f1','#8b5cf6')" title="Violet"></button>
+                <button class="accent-dot" style="background:#f59e0b" onclick="setAccent('#f59e0b','#fbbf24')" title="Amber"></button>
+                <button class="accent-dot" style="background:#10b981" onclick="setAccent('#10b981','#34d399')" title="Emerald"></button>
+                <button class="accent-dot" style="background:#f43f5e" onclick="setAccent('#f43f5e','#fb7185')" title="Rose"></button>
+                <button class="accent-dot" style="background:#0ea5e9" onclick="setAccent('#0ea5e9','#38bdf8')" title="Sky"></button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Compact Sidebar</div>
+                <div class="sr-desc">Show icons only — hover to expand labels</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox" id="compactSidebarToggle" onchange="toggleCompact(this.checked)"/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Reduce Motion</div>
+                <div class="sr-desc">Disable animations and transitions</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox" id="reduceMotionToggle" onchange="toggleReduceMotion(this.checked)"/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-section glass-card">
+          <div class="ss-header">
+            <div class="ss-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div>
+              <div class="ss-title">Notifications</div>
+              <div class="ss-sub">What updates you want to see</div>
+            </div>
+          </div>
+          <div class="settings-items">
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Score Improvement Tips</div>
+                <div class="sr-desc">Get notified when AI detects quick wins for your score</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox" checked/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Interview Reminders</div>
+                <div class="sr-desc">Daily prompts to practice interview questions</div>
+              </div>
+              <label class="settings-toggle">
+                <input type="checkbox"/>
+                <span class="st-track"><span class="st-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data & Account -->
+        <div class="settings-section glass-card">
+          <div class="ss-header">
+            <div class="ss-icon" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </div>
+            <div>
+              <div class="ss-title">Data & Account</div>
+              <div class="ss-sub">Manage your stored data</div>
+            </div>
+          </div>
+          <div class="settings-items">
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Clear Local Resume Vault</div>
+                <div class="sr-desc">Delete all saved resumes from this browser's local storage</div>
+              </div>
+              <button class="btn-danger-sm" onclick="clearVault()">Clear</button>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Clear Score History</div>
+                <div class="sr-desc">Remove all resume score records from Firestore</div>
+              </div>
+              <button class="btn-danger-sm" onclick="clearHistory()">Clear</button>
+            </div>
+            <div class="setting-row">
+              <div class="sr-info">
+                <div class="sr-label">Export Data</div>
+                <div class="sr-desc">Download your score history as JSON</div>
+              </div>
+              <button class="btn-outline-sm" onclick="exportData()">Export</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Firebase Status -->
+        <div class="settings-section glass-card settings-full-width">
+          <div class="ss-header">
+            <div class="ss-icon" style="background:linear-gradient(135deg,#ff6d00,#ff9100)">
+              <span style="font-size:1.1rem">🔥</span>
+            </div>
+            <div>
+              <div class="ss-title">Firebase Services Status</div>
+              <div class="ss-sub">Live connection status of all Firebase services</div>
+            </div>
+          </div>
+          <div class="firebase-status-grid">
+            <div class="fs-item">
+              <div class="fs-dot fs-ok"></div>
+              <div class="fs-info">
+                <div class="fs-name">Firebase AI Logic</div>
+                <div class="fs-state">Connected · Hybrid routing active</div>
+              </div>
+            </div>
+            <div class="fs-item">
+              <div class="fs-dot fs-ok"></div>
+              <div class="fs-info">
+                <div class="fs-name">App Check</div>
+                <div class="fs-state">reCAPTCHA Enterprise · Verified</div>
+              </div>
+            </div>
+            <div class="fs-item">
+              <div class="fs-dot" id="authStatusDot"></div>
+              <div class="fs-info">
+                <div class="fs-name">Authentication</div>
+                <div class="fs-state" id="authStatusTxt">Checking…</div>
+              </div>
+            </div>
+            <div class="fs-item">
+              <div class="fs-dot fs-ok"></div>
+              <div class="fs-info">
+                <div class="fs-name">Firestore</div>
+                <div class="fs-state">Offline cache · Score history</div>
+              </div>
+            </div>
+            <div class="fs-item">
+              <div class="fs-dot fs-ok"></div>
+              <div class="fs-info">
+                <div class="fs-name">Remote Config</div>
+                <div class="fs-state">Routing threshold synced</div>
+              </div>
+            </div>
+            <div class="fs-item">
+              <div class="fs-dot" id="nanoStatusDot"></div>
+              <div class="fs-info">
+                <div class="fs-name">Gemini Nano</div>
+                <div class="fs-state" id="nanoStatusTxt">Checking Chrome AI…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="settings-section glass-card settings-full-width settings-about">
+          <div class="about-logo">
+            <div class="app-brand-icon large">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+            </div>
+            <div>
+              <div class="about-name">Resume<strong>IQ</strong></div>
+              <div class="about-ver">v1.0.0 · BuildHybridAI Hackathon 2026</div>
+            </div>
+          </div>
+          <p class="about-desc">A privacy-first AI career workspace built for students & freshers. Powered by Firebase AI Logic hybrid inference — Gemini Nano on-device for sensitive data, Gemini Cloud for complex tasks.</p>
+          <div class="about-links">
+            <a href="https://firebase.google.com/docs/ai-logic/hybrid" target="_blank" rel="noopener">Firebase AI Logic Docs ↗</a>
+            <a href="index.html">Landing Page ↗</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ NOTIFICATION PANEL ══ -->
+<div class="notif-overlay" id="notifOverlay" onclick="hideNotifPanel()"></div>
+<div class="notif-panel glass-card" id="notifPanel">
+  <div class="np-header">
+    <span>Notifications</span>
+    <button onclick="hideNotifPanel()">✕</button>
+  </div>
+  <div class="np-list">
+    <div class="np-item np-item-new">
+      <div class="np-dot" style="background:#6366f1"></div>
+      <div>
+        <div class="np-title">Resume Analyzer ready</div>
+        <div class="np-time">Just now · On-device AI active</div>
+      </div>
+    </div>
+    <div class="np-item np-item-new">
+      <div class="np-dot" style="background:#10b981"></div>
+      <div>
+        <div class="np-title">Tip: Add quantified metrics</div>
+        <div class="np-time">From AI · Improves ATS score by ~8pts</div>
+      </div>
+    </div>
+    <div class="np-item">
+      <div class="np-dot" style="background:#f59e0b"></div>
+      <div>
+        <div class="np-title">Interview Coach: 153 questions ready</div>
+        <div class="np-time">17 domains loaded</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MOBILE SIDEBAR OVERLAY ══ -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<script type="module" src="hybrid-ai.js"></script>
+<script type="module" src="tools.js"></script>
+<script>
+// ── Dashboard + Settings shell logic ──
+let currentView = 'dashboard';
+
+function showTool(toolId) {
+  // Update breadcrumb
+  const names = {
+    dashboard:'Dashboard', resume:'Resume Analyzer', vault:'Resume Vault',
+    builder:'Resume Builder', interview:'Interview Coach', roadmap:'Career Roadmap',
+    match:'Job Matcher', assistant:'AI Assistant', settings:'Settings'
+  };
+  document.getElementById('bcPage').textContent = names[toolId] || toolId;
+
+  // Update sidebar active state
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.tool === toolId);
+  });
+
+  // Show correct view
+  document.getElementById('view-dashboard').style.display = 'none';
+  document.getElementById('view-tool').style.display = 'none';
+  document.getElementById('view-settings').style.display = 'none';
+
+  if (toolId === 'dashboard') {
+    document.getElementById('view-dashboard').style.display = '';
+    currentView = 'dashboard';
+  } else if (toolId === 'settings') {
+    document.getElementById('view-settings').style.display = '';
+    currentView = 'settings';
+    // Sync strict toggle
+    const st = document.getElementById('strictToggle');
+    if (st) document.getElementById('settingsStrictToggle').checked = st.checked;
+    // Update firebase status dots
+    updateFirebaseStatus();
+  } else {
+    document.getElementById('view-tool').style.display = '';
+    currentView = toolId;
+    // Dispatch custom event so tools.js can render the right tool
+    window.dispatchEvent(new CustomEvent('showtool', { detail: toolId }));
+  }
+
+  // Mobile: close sidebar
+  closeSidebar();
+}
+
+function updateFirebaseStatus() {
+  // Auth status
+  const authDot = document.getElementById('authStatusDot');
+  const authTxt = document.getElementById('authStatusTxt');
+  // Nano status
+  const nanoDot = document.getElementById('nanoStatusDot');
+  const nanoTxt = document.getElementById('nanoStatusTxt');
+  if (window.__aiRuntime) {
+    const r = window.__aiRuntime;
+    nanoDot.className = 'fs-dot ' + (r.nano ? 'fs-ok' : 'fs-warn');
+    nanoTxt.textContent = r.nano ? 'Available · Chrome Prompt API' : 'Not available in this browser';
+  }
+}
+
+function showNotifPanel() {
+  document.getElementById('notifPanel').classList.add('open');
+  document.getElementById('notifOverlay').classList.add('open');
+}
+function hideNotifPanel() {
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('notifOverlay').classList.remove('open');
+}
+
+// Sidebar toggle
+document.getElementById('sidebarToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+});
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// Settings helpers
+function setTheme(t) {
+  document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+  document.body.dataset.theme = t;
+  try { localStorage.setItem('skillaura.theme', t); } catch {}
+}
+function setAccent(c1, c2) {
+  document.documentElement.style.setProperty('--accent', c1);
+  document.documentElement.style.setProperty('--accent2', c2);
+  document.querySelectorAll('.accent-dot').forEach(d => d.classList.remove('active'));
+  event.target.classList.add('active');
+}
+function toggleCompact(v) {
+  document.getElementById('sidebar').classList.toggle('compact', v);
+}
+function toggleReduceMotion(v) {
+  document.body.classList.toggle('reduce-motion', v);
+}
+function clearVault() {
+  if (confirm('Delete all saved resumes from local storage? This cannot be undone.')) {
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('skillaura.vault')).forEach(k => localStorage.removeItem(k));
+    } catch {}
+    alert('Vault cleared.');
+  }
+}
+function clearHistory() {
+  if (confirm('Clear score history? Firestore records will be removed on next sync.')) {
+    alert('History cleared (demo mode).');
+  }
+}
+function exportData() {
+  try {
+    const data = {};
+    Object.keys(localStorage).filter(k => k.startsWith('skillaura.')).forEach(k => { data[k] = localStorage.getItem(k); });
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'resumeiq-data.json';
+    a.click();
+  } catch { alert('Export failed — storage may be blocked.'); }
+}
+
+// Global search (basic filter)
+document.getElementById('globalSearch').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  if (!q) return;
+  const toolMap = {
+    'resume': 'resume', 'ats': 'resume', 'scan': 'resume',
+    'interview': 'interview', 'coach': 'interview',
+    'roadmap': 'roadmap', 'career': 'roadmap',
+    'job': 'match', 'match': 'match',
+    'builder': 'builder', 'build': 'builder',
+    'vault': 'vault', 'save': 'vault',
+    'assistant': 'assistant', 'chat': 'assistant',
+    'settings': 'settings', 'theme': 'settings', 'privacy': 'settings',
+  };
+  const found = Object.keys(toolMap).find(k => q.includes(k));
+  if (found) showTool(toolMap[found]);
+});
+
+// Dashboard stat refresh from tools.js events
+window.addEventListener('statsupdate', (e) => {
+  if (e.detail) {
+    if (e.detail.device !== undefined) {
+      document.getElementById('dstat-device').textContent = e.detail.device;
+      document.getElementById('stDevice').textContent = e.detail.device;
+      document.getElementById('stCloud').textContent = e.detail.cloud || 0;
+      if (e.detail.avg) document.getElementById('stAvg').textContent = e.detail.avg;
+      // Update routing bars
+      const total = (e.detail.device || 0) + (e.detail.cloud || 0);
+      if (total > 0) {
+        document.getElementById('deviceBar').style.setProperty('--w', Math.round(e.detail.device/total*100)+'%');
+        document.getElementById('cloudBar').style.setProperty('--w', Math.round(e.detail.cloud/total*100)+'%');
+      }
+    }
+  }
+});
+
+window.addEventListener('scoreupdate', (e) => {
+  if (e.detail && e.detail.score) {
+    const s = e.detail.score;
+    document.getElementById('dstat-scans').textContent = parseInt(document.getElementById('dstat-scans').textContent||0)+1;
+    const best = document.getElementById('dstat-score');
+    const cur = parseInt(best.textContent) || 0;
+    if (s > cur) {
+      best.textContent = s;
+      document.getElementById('dstat-score-trend').textContent = s >= 80 ? '✅ Strong' : s >= 60 ? '⚠ Good' : '❌ Needs work';
+      document.getElementById('dstat-score-trend').className = 'dstat-trend ' + (s >= 80 ? 'up' : '');
+    }
+    document.getElementById('dash-hist-empty').style.display = 'none';
+  }
+});
+
+// Set dashboard as default active
+showTool('dashboard');
+</script>
+</body>
+</html>

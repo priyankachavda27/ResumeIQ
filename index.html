@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ResumeIQ — AI-Powered Resume Analyzer | Firebase AI Logic</title>
+<meta name="description" content="Analyze your resume with hybrid AI. On-device privacy via Gemini Nano + Firebase AI Logic. Score, gaps, interview coach, career roadmap."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── CUSTOM CURSOR ── -->
+<div class="cur-dot" id="curDot"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<!-- ── CANVAS ── -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ══════════════════════ NAVBAR ══════════════════════ -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#hero">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="19" cy="19" r="4" fill="currentColor" stroke="none"/><path d="m21 21-1.5-1.5" stroke-width="2.5"/></svg>
+      </div>
+      <span>Resume<strong>IQ</strong></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#howitworks">How It Works</a></li>
+      <li><a href="#stack">Tech Stack</a></li>
+      <li><a href="#demo">Live Demo</a></li>
+    </ul>
+    <div class="nav-actions">
+      <span class="nav-badge">🏆 BuildHybridAI 2026</span>
+      <button class="btn-nav-cta" onclick="location.href='app.html'">Open App →</button>
+    </div>
+    <button class="ham" id="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#features">Features</a>
+    <a href="#howitworks">How It Works</a>
+    <a href="#stack">Tech Stack</a>
+    <a href="#demo">Live Demo</a>
+    <a href="app.html" class="btn-nav-cta" style="text-align:center">Open App →</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════ HERO ══════════════════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="hb-orb hb-1"></div>
+    <div class="hb-orb hb-2"></div>
+    <div class="hb-orb hb-3"></div>
+    <div class="hb-grid"></div>
+  </div>
+
+  <div class="hero-body">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Firebase AI Logic · Hybrid Inference · BuildHybridAI 2026
+      </div>
+
+      <h1 class="hero-h1">
+        Your Resume.<br/>
+        <span class="grad-text">Analyzed by AI.</span><br/>
+        <span class="stroke-text">Private by Design.</span>
+      </h1>
+
+      <p class="hero-p">
+        ResumeIQ is a <strong>privacy-first career workspace</strong> — resume scoring, interview coaching, career roadmap & job matching powered by <em>Gemini Nano on-device</em> + <em>Firebase AI Logic</em>. Your data never leaves your device unless you allow it.
+      </p>
+
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="location.href='app.html'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Analyze My Resume
+        </button>
+        <a href="#demo" class="btn-ghost-hero">Watch Demo ↓</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hstat"><span class="hstat-n" data-to="7">0</span><span class="hstat-l">AI Tools</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><span class="hstat-n" data-to="153">0</span><span class="hstat-l">Interview Questions</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><span class="hstat-n" data-to="17">0</span><span class="hstat-l">Career Domains</span></div>
+        <div class="hstat-div"></div>
+        <div class="hstat"><span class="hstat-n" data-to="100">0</span><span class="hstat-l">% Private</span></div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-card-wrap">
+        <!-- Score card -->
+        <div class="hcard hcard-score glass-card">
+          <div class="hcard-top">
+            <div class="hcard-icon-wrap" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+            </div>
+            <div>
+              <div class="hcard-label">Resume Score</div>
+              <div class="hcard-sub">ATS Analysis Complete</div>
+            </div>
+            <div class="hcard-status ok-pill">✓ Done</div>
+          </div>
+          <div class="score-ring-wrap">
+            <svg viewBox="0 0 120 120" class="score-ring">
+              <defs><linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="url(#sg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="263 314" transform="rotate(-90 60 60)" class="ring-anim"/>
+            </svg>
+            <div class="ring-label"><span class="ring-num">92</span><span class="ring-of">/100</span></div>
+          </div>
+          <div class="score-bars">
+            <div class="sbar"><span>ATS</span><div class="sbar-track"><div class="sbar-fill" style="--w:88%"></div></div><b>88</b></div>
+            <div class="sbar"><span>Skills</span><div class="sbar-track"><div class="sbar-fill" style="--w:95%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div><b>95</b></div>
+            <div class="sbar"><span>Tone</span><div class="sbar-track"><div class="sbar-fill" style="--w:85%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div><b>85</b></div>
+          </div>
+        </div>
+
+        <!-- AI badge float -->
+        <div class="hfloat hfloat-ai">
+          <div class="hf-dot"></div>
+          <span>🤖 Gemini Nano · On-Device · <strong>Private 🔒</strong></span>
+        </div>
+
+        <!-- Missing skills float -->
+        <div class="hfloat hfloat-gaps">
+          <div class="hf-title">⚠ Missing Keywords</div>
+          <div class="hf-chips">
+            <span class="hf-chip">TypeScript</span>
+            <span class="hf-chip">Docker</span>
+            <span class="hf-chip">CI/CD</span>
+          </div>
+        </div>
+
+        <!-- Routing indicator -->
+        <div class="hfloat hfloat-route">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Routed via <strong>Firebase AI Logic</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <div class="scroll-arrow-anim"></div>
+    <span>Scroll to explore</span>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>🔥 Firebase AI Logic</span><span>🤖 Gemini Nano</span><span>📄 Resume Analyzer</span>
+    <span>🎤 Interview Coach</span><span>🗺️ Career Roadmap</span><span>🎯 Job Matcher</span>
+    <span>🛡️ App Check</span><span>🗄️ Resume Vault</span><span>🔐 Firebase Auth</span>
+    <span>⚡ Hybrid Inference</span><span>🏆 BuildHybridAI 2026</span><span>✨ Gemini Cloud</span>
+    <!-- duplicate -->
+    <span>🔥 Firebase AI Logic</span><span>🤖 Gemini Nano</span><span>📄 Resume Analyzer</span>
+    <span>🎤 Interview Coach</span><span>🗺️ Career Roadmap</span><span>🎯 Job Matcher</span>
+    <span>🛡️ App Check</span><span>🗄️ Resume Vault</span><span>🔐 Firebase Auth</span>
+    <span>⚡ Hybrid Inference</span><span>🏆 BuildHybridAI 2026</span><span>✨ Gemini Cloud</span>
+  </div>
+</div>
+
+<!-- ══════════════════════ FEATURES ══════════════════════ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="sec-eyebrow">Career Toolkit</div>
+    <h2 class="sec-title">Every Tool You Need<br/><span class="grad-text">to Land the Job</span></h2>
+    <p class="sec-sub">7 AI-powered career tools in one workspace — all privacy-first, all running on-device when possible.</p>
+
+    <div class="feat-grid">
+
+      <div class="feat-card feat-main glass-card" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#6366f1"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+        </div>
+        <h3>Resume Analyzer</h3>
+        <p>Upload PDF or paste text. Scored on 4 dimensions: ATS, Content, Skills & Tone. Missing keywords detected vs your target JD. Rewritten bullets included. Fully private — your resume never leaves the device.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-purple">Score /100</span>
+          <span class="ftag ftag-blue">JD Matching</span>
+          <span class="ftag ftag-green">PDF Upload</span>
+          <span class="ftag ftag-pink">Private 🔒</span>
+        </div>
+        <div class="feat-demo-bars">
+          <div class="fdbar"><span>ATS Score</span><div class="fdbar-t"><div class="fdbar-f" style="--w:92%"></div></div><b>92%</b></div>
+          <div class="fdbar"><span>Privacy</span><div class="fdbar-t"><div class="fdbar-f" style="--w:100%;--c:linear-gradient(90deg,#10b981,#34d399)"></div></div><b>100%</b></div>
+        </div>
+      </div>
+
+      <div class="feat-card glass-card" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#f59e0b"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v5M8 23h8"/></svg>
+        </div>
+        <h3>Interview Coach</h3>
+        <p>153 curated questions across 17 domains. AI evaluates your answer on 6 rubric dimensions including STAR completeness. Your answer stays on-device.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-yellow">153 Questions</span>
+          <span class="ftag ftag-blue">17 Domains</span>
+          <span class="ftag ftag-green">STAR Rubric</span>
+        </div>
+      </div>
+
+      <div class="feat-card glass-card" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#10b981"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <h3>Career Roadmap</h3>
+        <p>AI builds a prerequisite-ordered skill DAG for your target role across 14 career paths. Foundational → Intermediate → Advanced with hours & progress tracking.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-green">14 Roles</span>
+          <span class="ftag ftag-blue">Skill DAG</span>
+          <span class="ftag ftag-purple">Progress Track</span>
+        </div>
+      </div>
+
+      <div class="feat-card glass-card" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#f43f5e"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#f43f5e,#fb7185)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        </div>
+        <h3>Job Matcher</h3>
+        <p>5-dimension weighted alignment engine: Required Skills (35%), Semantic Relevance (30%), Experience (15%), Preferred (10%), Education (10%). Instant keyword match, no AI needed.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-pink">5-Dim Engine</span>
+          <span class="ftag ftag-yellow">Gap Analysis</span>
+          <span class="ftag ftag-green">95% Match</span>
+        </div>
+      </div>
+
+      <div class="feat-card glass-card" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#0ea5e9"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+        </div>
+        <h3>Resume Vault</h3>
+        <p>Save & version multiple resumes in this browser — never uploaded to any server. Re-analyze, compare scores, copy or download anytime, fully offline-capable.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-blue">Local Only</span>
+          <span class="ftag ftag-green">Version Ctrl</span>
+          <span class="ftag ftag-purple">Offline</span>
+        </div>
+      </div>
+
+      <div class="feat-card glass-card" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#8b5cf6"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <h3>Resume Builder</h3>
+        <p>Turn rough notes into a polished resume. 3 professional templates (Classic, Modern Indigo, Compact). Export print-ready PDFs — entirely client-side, no server needed.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-purple">3 Templates</span>
+          <span class="ftag ftag-blue">PDF Export</span>
+          <span class="ftag ftag-green">No Upload</span>
+        </div>
+      </div>
+
+      <div class="feat-card glass-card feat-assistant" data-tilt>
+        <div class="feat-bg-glow" style="--gc:#06b6d4"></div>
+        <div class="feat-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3>Quick AI Assistant</h3>
+        <p>Ask career questions privately. Firebase AI Logic routes to Gemini Nano on-device for personal data — zero upload. Falls back to Gemini Cloud for complex multi-step reasoning.</p>
+        <div class="feat-tags">
+          <span class="ftag ftag-blue">Hybrid AI</span>
+          <span class="ftag ftag-purple">Firebase AI Logic</span>
+          <span class="ftag ftag-green">Private 🔒</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ HOW IT WORKS ══════════════════════ -->
+<section class="section section-dark" id="howitworks">
+  <div class="container">
+    <div class="sec-eyebrow">Hybrid AI Architecture</div>
+    <h2 class="sec-title">Private by Default.<br/><span class="grad-text">Powerful When Needed.</span></h2>
+    <p class="sec-sub">SkillAura's secret: sensitive career data stays 100% on-device via Gemini Nano. Complex tasks route to Gemini Cloud. Firebase AI Logic decides automatically.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-node fn-user glass-card">
+        <div class="fn-icon">👤</div>
+        <div class="fn-label">Your Career Question</div>
+        <div class="fn-sub">Resume text, interview answer</div>
+      </div>
+      <div class="flow-arr">
+        <div class="arr-line"></div>
+        <svg viewBox="0 0 24 24" class="arr-head"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </div>
+      <div class="flow-node fn-router glass-card fn-highlight">
+        <div class="fn-icon">🧠</div>
+        <div class="fn-label">AI Router</div>
+        <div class="fn-sub">Firebase AI Logic</div>
+        <div class="fn-badge">Auto-decides</div>
+      </div>
+      <div class="flow-split-wrap">
+        <div class="flow-branch">
+          <div class="branch-label bl-private">🔒 PRIVATE / OFFLINE</div>
+          <div class="arr-vert"></div>
+          <div class="flow-node fn-nano glass-card">
+            <div class="fn-icon">📱</div>
+            <div class="fn-label">Gemini Nano</div>
+            <div class="fn-sub">On-Device · Fast · Private</div>
+          </div>
+        </div>
+        <div class="flow-branch">
+          <div class="branch-label bl-cloud">⚡ COMPLEX / LONG</div>
+          <div class="arr-vert"></div>
+          <div class="flow-node fn-cloud glass-card">
+            <div class="fn-icon">☁️</div>
+            <div class="fn-label">Gemini Cloud</div>
+            <div class="fn-sub">Cloud · Powerful · Scalable</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ TECH STACK ══════════════════════ -->
+<section class="section" id="stack">
+  <div class="container">
+    <div class="sec-eyebrow">Tech Stack</div>
+    <h2 class="sec-title">Powered by Firebase<br/><span class="grad-text">End to End</span></h2>
+
+    <div class="stack-grid">
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🔥</div>
+        <div class="stack-info">
+          <div class="stack-name">Firebase AI Logic</div>
+          <div class="stack-desc">Unified hybrid SDK — on-device Gemini Nano + cloud Gemini Cloud. Powers the live Hybrid AI Router.</div>
+        </div>
+        <div class="stack-badge sb-required">★ Required</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🛡️</div>
+        <div class="stack-info">
+          <div class="stack-name">App Check</div>
+          <div class="stack-desc">Protects Firebase AI Logic calls. reCAPTCHA Enterprise on Web (live); Play Integrity & DeviceCheck planned.</div>
+        </div>
+        <div class="stack-badge sb-required">★ Required</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🔐</div>
+        <div class="stack-info">
+          <div class="stack-name">Authentication</div>
+          <div class="stack-desc">Guest (anonymous) and Google sign-in. Resume score history stays private to each user.</div>
+        </div>
+        <div class="stack-badge sb-inuse">In use</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🗄️</div>
+        <div class="stack-info">
+          <div class="stack-name">Firestore</div>
+          <div class="stack-desc">Saves only your resume score history, never resume text. Offline cache enabled.</div>
+        </div>
+        <div class="stack-badge sb-inuse">In use</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🔧</div>
+        <div class="stack-info">
+          <div class="stack-name">Remote Config</div>
+          <div class="stack-desc">Live-tunes routing threshold and cloud model name without redeploying the site.</div>
+        </div>
+        <div class="stack-badge sb-inuse">In use</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🤖</div>
+        <div class="stack-info">
+          <div class="stack-name">Gemini Nano</div>
+          <div class="stack-desc">On-device LLM for private career coaching — Chrome Prompt API (Web, live), Android AICore (roadmap).</div>
+        </div>
+        <div class="stack-badge sb-ai">On-Device AI</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">🍎</div>
+        <div class="stack-info">
+          <div class="stack-name">Apple Foundation Models</div>
+          <div class="stack-desc">Apple Intelligence on-device for iOS. Data never leaves the iPhone — perfect for resume privacy.</div>
+        </div>
+        <div class="stack-badge sb-ios">iOS AI</div>
+      </div>
+      <div class="stack-card glass-card" data-tilt>
+        <div class="stack-ic">✨</div>
+        <div class="stack-info">
+          <div class="stack-name">Gemini Cloud</div>
+          <div class="stack-desc">Cloud fallback for complex tasks — full resume rewrites, cover letters, long-form career planning.</div>
+        </div>
+        <div class="stack-badge sb-cloud">Cloud AI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ LIVE DEMO ══════════════════════ -->
+<section class="section section-dark" id="demo">
+  <div class="container">
+    <div class="sec-eyebrow">Live Demo</div>
+    <h2 class="sec-title">Try the<br/><span class="grad-text">Hybrid AI Router</span></h2>
+    <p class="sec-sub">Type a career question — Firebase AI Logic runs it on-device (Gemini Nano in Chrome) when it can, in the cloud when it must.</p>
+
+    <div class="demo-box glass-card">
+      <div class="demo-left">
+        <label class="demo-lbl">Your Career Question</label>
+        <textarea class="demo-ta" id="demoInput" rows="6">Give me 3 tips to improve my resume bullet points as a frontend developer applying for my first job.</textarea>
+        <div class="demo-toggle-row">
+          <label class="toggle-wrap">
+            <input type="checkbox" id="strictToggle"/>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-lbl">Strict privacy — never use cloud (<code>ONLY_ON_DEVICE</code>)</span>
+          </label>
+        </div>
+        <div class="demo-ai-status">
+          <span id="aiStatus" class="ai-status-txt">Checking AI runtime…</span>
+          <button type="button" id="nanoBtn" class="btn-sm-ghost" style="display:none">⬇ Download on-device model</button>
+        </div>
+        <div class="demo-controls-row">
+          <div class="route-pill" id="routingIndicator">
+            <span class="route-dot nano-dot"></span>
+            <span id="riValue">Gemini Nano · On-Device · Private 🔒</span>
+          </div>
+          <button class="btn-primary demo-run-btn" id="demoBtn" onclick="runDemo()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            Ask ResumeIQ
+          </button>
+        </div>
+      </div>
+      <div class="demo-right">
+        <div class="demo-output-wrap">
+          <div class="demo-out-hdr">
+            <span>AI Career Response</span>
+            <span class="model-badge" id="modelBadge">🤖 Gemini Nano</span>
+          </div>
+          <div class="demo-output" id="demoOutput">
+            <div class="demo-empty">
+              <div class="demo-empty-icon">✦</div>
+              <div>Your personalised career advice will appear here</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-metrics" id="demoMetrics" style="display:none">
+          <div class="dm glass-card"><div class="dm-val" id="metricTime">—</div><div class="dm-lbl">Latency</div></div>
+          <div class="dm glass-card"><div class="dm-val" id="metricMode">—</div><div class="dm-lbl">Mode</div></div>
+          <div class="dm glass-card"><div class="dm-val" id="metricPrivacy">—</div><div class="dm-lbl">Privacy</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ WHY WIN ══════════════════════ -->
+<section class="section" id="judges">
+  <div class="container">
+    <div class="sec-eyebrow">Why ResumeIQ Wins</div>
+    <h2 class="sec-title">Built Against Every<br/><span class="grad-text">Judging Criterion</span></h2>
+
+    <div class="crit-grid">
+      <div class="crit-card glass-card" data-tilt>
+        <div class="crit-num">01</div>
+        <div class="crit-icon">⚙️</div>
+        <h3>Tech Implementation</h3>
+        <p>Firebase AI Logic <strong>actually called at runtime</strong>. Hybrid routing: Gemini Nano on-device for private resume data, Gemini Cloud for complex generation. App Check enabled on Web.</p>
+        <div class="crit-bar"><div class="crit-fill" style="--pct:100%"></div></div>
+      </div>
+      <div class="crit-card glass-card" data-tilt>
+        <div class="crit-num">02</div>
+        <div class="crit-icon">🎨</div>
+        <h3>Design & UX</h3>
+        <p>Complete product — not a proof of concept. 7 fully functional tools, dashboard with analytics, settings panel, 3 UI themes, cross-tool workflows. Guest Mode works immediately.</p>
+        <div class="crit-bar"><div class="crit-fill" style="--pct:100%"></div></div>
+      </div>
+      <div class="crit-card glass-card" data-tilt>
+        <div class="crit-num">03</div>
+        <div class="crit-icon">🌍</div>
+        <h3>Potential Impact</h3>
+        <p>Millions of students & freshers worldwide face fragmented, privacy-invasive career prep tools. ResumeIQ is free, private, offline-capable — solving real daily pain for a massive audience.</p>
+        <div class="crit-bar"><div class="crit-fill" style="--pct:100%"></div></div>
+      </div>
+      <div class="crit-card glass-card" data-tilt>
+        <div class="crit-num">04</div>
+        <div class="crit-icon">💡</div>
+        <h3>Quality of Idea</h3>
+        <p>Non-obvious use of Firebase AI Logic: on-device inference for <em>sensitive career data privacy</em>. Prerequisite-ordered skill DAG is genuinely novel AI routing for career planning.</p>
+        <div class="crit-bar"><div class="crit-fill" style="--pct:100%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ CTA ══════════════════════ -->
+<section class="cta-section">
+  <div class="cta-orbs">
+    <div class="cta-orb co-1"></div>
+    <div class="cta-orb co-2"></div>
+  </div>
+  <div class="container">
+    <div class="cta-inner glass-card">
+      <div class="cta-eyebrow">Ready to level up?</div>
+      <h2>Build Your Career.<br/>Own Your Future.</h2>
+      <p>ResumeIQ proves that hybrid AI — private on-device Gemini Nano + powerful cloud — can solve real problems for real people, beautifully, across every platform.</p>
+      <div class="cta-chips">
+        <span>Built with</span>
+        <span class="cta-chip">🔥 Firebase AI Logic</span>
+        <span class="cta-chip">🤖 Gemini Nano</span>
+        <span class="cta-chip">🍎 Apple Foundation Models</span>
+        <span class="cta-chip">🛡️ App Check</span>
+      </div>
+      <button class="btn-primary btn-cta-lg" onclick="location.href='app.html'">
+        Open ResumeIQ App →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════ FOOTER ══════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="nav-logo-icon small">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12h6M9 16h6M9 8h6"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+        </div>
+        <span>Resume<strong>IQ</strong></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://firebase.google.com/docs/ai-logic/hybrid" target="_blank" rel="noopener">Firebase AI Logic Docs</a>
+        <a href="https://firebase.google.com/docs/app-check" target="_blank" rel="noopener">App Check</a>
+        <a href="https://ai.google.dev/" target="_blank" rel="noopener">Gemini API</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ResumeIQ · Build Skills. Elevate Your Future. · BuildHybridAI Hackathon · Google Firebase</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="hybrid-ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

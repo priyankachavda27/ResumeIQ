@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each user can only touch their own score history. Resume text is never stored.
+    match /users/{uid}/analyses/{id} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['tool','role','score','ats','content','skills','tone','source','ms','mode','createdAt'])
+        && request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100
+        && request.resource.data.role is string && request.resource.data.role.size() <= 80;
+      allow update: if false;
+    }
+  }
+}

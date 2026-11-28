@@ -1,0 +1,20 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local configuration
+firebase-config.local.js
+
+# Firebase debug tokens
+*debug-token*
+
+# Private credentials
+serviceAccountKey.json
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
