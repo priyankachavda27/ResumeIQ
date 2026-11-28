@@ -1,5 +1,5 @@
-// Network-first with cache fallback: keeps ResumeQI + the Firebase SDK usable offline (on-device AI needs no internet).
-const CACHE = 'ResumeQI-v1';
+// Network-first with cache fallback: keeps ResumeIQ + the Firebase SDK usable offline (on-device AI needs no internet).
+const CACHE = 'ResumeIQ-v1';
 const HOSTS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

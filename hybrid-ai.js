@@ -1,4 +1,4 @@
-// ResumeQI hybrid AI router — Firebase AI Logic (web, SDK 12.5+) + App Check + Remote Config.
+// ResumeIQ hybrid AI router — Firebase AI Logic (web, SDK 12.5+) + App Check + Remote Config.
 // Privacy-aware routing: resume/PII-style prompts are redacted locally and prefer the on-device
 // Gemini Nano (Chrome Prompt API); long/complex prompts prefer the cloud; "Strict privacy" never uses cloud.
 const cfg = await import('./firebase-config.js').catch(() => null); // missing config → clearly-labelled simulated mode
@@ -102,7 +102,7 @@ export async function clearAnalyses() {
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(`No answer after ${ms / 1000}s — the on-device model may be slow or still loading. Please try again.`)), ms))]);
 
-const DEFAULT_SYSTEM = 'You are ResumeQI, a concise career coach for students and freshers. Answer in at most 5 short bullet points.';
+const DEFAULT_SYSTEM = 'You are ResumeIQ, a concise career coach for students and freshers. Answer in at most 5 short bullet points.';
 const REDACT_NOTE = ' Tags like [EMAIL], [PHONE] and [PROFILE_URL] are privacy redactions made on purpose: never ask the user for that information.';
 // opts: strict (never cloud), system (task instructions), private (resume-style data → on-device first, any length),
 //       redact (strip email/phone/profile URLs before the prompt leaves the page; default true)
@@ -134,5 +134,5 @@ export async function ask(userText, { strict = false, system = DEFAULT_SYSTEM, p
 // Offline support: a service worker keeps the app shell + Firebase SDK modules so on-device AI can run without internet.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (configured) (ready ??= init()); // pre-load the SDK now so it is cached and the first request is faster
-window.ResumeQIAI = { plan, ask, status, downloadNano, account, saveAnalysis, listAnalyses, clearAnalyses };
-window.dispatchEvent(new Event('ResumeQI-ready'));
+window.ResumeIQAI = { plan, ask, status, downloadNano, account, saveAnalysis, listAnalyses, clearAnalyses };
+window.dispatchEvent(new Event('ResumeIQ-ready'));
